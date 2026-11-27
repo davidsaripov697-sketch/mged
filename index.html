@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="description" content="MGE Studio — онлайн-редактор для мягкой деформации изображений, рисования масок и создания GIF." />
+  <meta name="theme-color" content="#1a1015" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <title>MGE Studio — редактор изображений</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="bg-decor"></div>
+  <header class="app-header">
+    <a class="brand" href="./" aria-label="MGE Studio — главная">
+      <span class="brand-mark">m</span>
+      <span><strong>MGE Studio</strong><small>creative image lab</small></span>
+    </a>
+    <div class="header-center"><span class="status-dot"></span> Локальный редактор · файлы остаются на устройстве</div>
+    <a class="header-help" href="#help" id="helpLink">Как пользоваться</a>
+  </header>
+
+  <div id="stage">
+    <canvas id="gl"></canvas>
+  </div>
+
+  <button id="themeToggle" class="theme-toggle" title="Сменить тему">
+    <svg class="ico-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v3M12 20v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M1 12h3M20 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>
+    <svg class="ico-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+  </button>
+
+  <div id="dropzone" class="dropzone">
+    <div class="dropzone-inner">
+      <div class="drop-icon">🖼️</div>
+      <h2>Перетащите картинку сюда</h2>
+      <p>или выберите файл с устройства</p>
+      <button id="btnChoose" class="btn-primary">Выбрать изображение</button>
+      <button id="btnSample" class="btn-ghost">Попробовать пример</button>
+    </div>
+  </div>
+
+  <div class="hint" id="hint">
+    <span class="dot"></span>
+    <span id="hintText">Загрузите картинку, чтобы начать</span>
+  </div>
+
+  <!-- Панель инструментов -->
+  <div class="toolbar">
+    <button id="btnPaint" class="tool-btn active" title="Кисть">
+      <svg viewBox="0 0 24 24"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></svg>
+      <span>Кисть</span>
+    </button>
+    <button id="btnEraser" class="tool-btn" title="Ластик">
+      <svg viewBox="0 0 24 24"><path d="M10 5l9 9-5 5H9l-5-5z"/><line x1="4" y1="20" x2="20" y2="20"/></svg>
+      <span>Ластик</span>
+    </button>
+    <button id="btnPlay" class="tool-btn" title="Играть">
+      <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+      <span>Играть</span>
+    </button>
+    <button id="btnClear" class="tool-btn" title="Очистить маску">
+      <svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4.5A1.5 1.5 0 0 1 9.5 3h5A1.5 1.5 0 0 1 16 4.5V6"/><path d="M18.5 6l-.8 13a2 2 0 0 1-2 1.9H8.3a2 2 0 0 1-2-1.9L5.5 6"/></svg>
+      <span>Сброс</span>
+    </button>
+    <button id="btnGif" class="tool-btn" title="Записать GIF">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/></svg>
+      <span>GIF</span>
+    </button>
+    <button id="btnChange" class="tool-btn" title="Другая картинка">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15.5l-5-5L5.5 21"/></svg>
+      <span>Фото</span>
+    </button>
+    <button id="btnExport" class="tool-btn" title="Сохранить изображение">
+      <svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg>
+      <span>Скачать</span>
+    </button>
+    <button id="btnSettings" class="tool-btn" title="Настройки">
+      <svg viewBox="0 0 24 24">
+        <line x1="5" y1="3" x2="5" y2="10"/><line x1="5" y1="14" x2="5" y2="21"/><circle cx="5" cy="12" r="2"/>
+        <line x1="12" y1="3" x2="12" y2="6"/><line x1="12" y1="10" x2="12" y2="21"/><circle cx="12" cy="8" r="2"/>
+        <line x1="19" y1="3" x2="19" y2="13"/><line x1="19" y1="17" x2="19" y2="21"/><circle cx="19" cy="15" r="2"/>
+      </svg>
+      <span>Настройки</span>
+    </button>
+  </div>
+
+  <!-- Панель настроек (скрыта) -->
+  <div class="panel-backdrop" id="panelBackdrop" hidden></div>
+  <aside class="panel" id="panel" hidden>
+    <div class="panel-head">
+      <h2>Настройки</h2>
+      <button class="tool-btn" id="btnClosePanel" title="Закрыть">
+        <svg viewBox="0 0 24 24"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+      </button>
+    </div>
+
+    <section class="panel-sec">
+      <h3>Кисть</h3>
+      <label class="slider-row">
+        <span>Размер кисти</span>
+        <input type="range" id="brushSize" min="0.03" max="0.30" step="0.005" value="0.12">
+      </label>
+    </section>
+
+    <section class="panel-sec">
+      <h3>Игра</h3>
+      <label class="slider-row">
+        <span>Мягкость</span>
+        <input type="range" id="softness" min="0" max="1" step="0.01" value="0.5">
+      </label>
+      <label class="slider-row">
+        <span>Упругость</span>
+        <input type="range" id="elasticity" min="0.1" max="1" step="0.01" value="0.85">
+      </label>
+      <div class="slider-row slider-row-number">
+        <label for="pinchSize">Размер щипка</label>
+        <input type="range" id="pinchSize" min="0.15" max="0.90" step="0.01" value="0.32">
+        <input type="number" id="pinchSizeNumber" min="0.15" max="0.90" step="0.01" value="0.32" aria-label="Размер щипка числом">
+      </div>
+      <label class="slider-row">
+        <span>Тянучесть</span>
+        <input type="range" id="stretchiness" min="0.20" max="1.00" step="0.01" value="0.44">
+      </label>
+    </section>
+
+    <section class="panel-sec">
+      <h3>Инверсия мыши</h3>
+      <div class="toggle-row">
+        <button id="btnInvX" class="toggle-btn">Инверсия X</button>
+        <button id="btnInvY" class="toggle-btn">Инверсия Y</button>
+      </div>
+    </section>
+  </aside>
+
+  <section class="help-card" id="help" hidden aria-label="Помощь">
+    <button class="help-close" id="helpClose" aria-label="Закрыть">×</button>
+    <h2>Быстрый старт</h2>
+    <ol><li>Загрузите изображение или перетащите его на страницу.</li><li>Кистью отметьте область, которую хотите оживить.</li><li>Нажмите «Играть» и тяните за область мышью или пальцем.</li><li>В настройках можно менять размер щипка и упругость.</li><li>Нажмите «Скачать», чтобы сохранить результат в PNG.</li></ol>
+    <p>Обработка выполняется в браузере — изображение не отправляется на сервер.</p>
+  </section>
+  <input type="file" id="fileInput" accept="image/*" hidden>
+  <div id="toast" class="toast"></div>
+
+  <script type="module" src="./main.js"></script>
+  <script>
+    const helpLink = document.getElementById('helpLink');
+    const helpCard = document.getElementById('help');
+    helpLink?.addEventListener('click', e => { e.preventDefault(); helpCard.hidden = false; });
+    document.getElementById('helpClose')?.addEventListener('click', () => { helpCard.hidden = true; });
+  </script>
+</body>
+</html>
